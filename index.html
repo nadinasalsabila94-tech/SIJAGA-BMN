@@ -1,0 +1,61 @@
+<!doctype html><html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIJAGA BMN Premium</title>
+
+<link rel="stylesheet" href="style.css"></head><body>
+
+<div class="login" id="login">
+  <div class="cover-bg"></div>
+  <div class="cover-overlay"></div>
+  <div class="login-layout">
+    <div class="cover-text">
+      <div class="cover-badge">SIJAGA BMN</div>
+      <h1>Sistem Informasi Penjagaan & Pemeliharaan BMN</h1>
+      <p>Kantor Imigrasi Jakarta Barat</p>
+      <div class="cover-line"></div>
+      <small>Monitoring aset, jadwal pemeliharaan, kerusakan, dan dokumentasi dalam satu sistem.</small>
+    </div>
+    <div class="loginbox">
+      <div class="logo"><img src="assets/logo-sj.svg" alt="Logo SJ"></div>
+      <h2>Selamat Datang</h2>
+      <p>Silakan masuk untuk mengakses SIJAGA BMN</p>
+      <form onsubmit="loginApp(event)">
+        <label>ID / USERNAME</label>
+        <input id="uid" required placeholder="Masukkan ID">
+        <label>PASSWORD</label>
+        <input id="pwd" type="password" required placeholder="Masukkan password">
+        <button class="loginbtn">MASUK KE SISTEM</button>
+      </form>
+      <div class="hint"><b>Akun 1:</b> admin / sijaga123<br><b>Akun 2:</b> petugas / petugas123</div>
+    </div>
+  </div>
+</div>
+<div class="app" id="app"><aside class="side"><div class="brand"><div class="mini"><img src="assets/logo-sj.svg" alt="Logo SJ"></div><div><b>SIJAGA BMN</b><small>KANIM JAKARTA BARAT</small></div></div><nav class="nav">
+<button class="active" onclick="page('dashboard',this)">📊 <span>Dashboard</span></button><button onclick="page('aset',this)">📦 <span>Data Aset</span></button><button onclick="page('rawat',this)">🔧 <span>Pemeliharaan</span></button><button onclick="page('rusak',this)">⚠️ <span>Kerusakan</span></button><button onclick="page('riwayat',this)">🕘 <span>Riwayat Aktivitas</span></button><button class="logout" onclick="logout()">↪ <span>Keluar</span></button>
+</nav></aside><main class="content"><div class="top"><div><h2 id="title">Dashboard</h2><div class="muted">Monitoring aset, pemeliharaan dan kerusakan BMN</div></div><div class="profile">👤 <b id="who">Admin</b><br><span id="userRole">Pengelola BMN</span></div></div>
+
+<section id="dashboard" class="page active"><div class="cards"><div class="card">📦<span>TOTAL ASET</span><b id="s1">0</b></div><div class="card">✅<span>KONDISI BAIK</span><b id="s2">0</b></div><div class="card">🔧<span>PERLU PEMELIHARAAN</span><b id="s3">0</b></div><div class="card">⚠️<span>RUSAK / PERBAIKAN</span><b id="s4">0</b></div></div><div class="grid"><div class="box"><h3>Ringkasan Aset</h3><table><thead><tr><th>Kode</th><th>Nama</th><th>Bidang</th><th>Kondisi</th></tr></thead><tbody id="dash"></tbody></table></div><div class="box"><h3>Aksi Cepat</h3><button class="primary" style="width:100%;margin-top:15px" onclick="openM('asetM')">＋ Tambah Aset</button><button class="primary" style="width:100%;margin-top:8px" onclick="openM('rawatM')">🔧 Input Pemeliharaan</button><button class="primary" style="width:100%;margin-top:8px" onclick="openM('rusakM')">⚠️ Lapor Kerusakan</button></div></div><div class="calendar-panel box"><div class="calendar-head"><div><h3>Kalender Pemeliharaan</h3><p class="muted">Jadwal pengecekan dan pemeliharaan BMN</p></div><div class="calendar-controls"><button type="button" onclick="changeCalendar(-1)" aria-label="Bulan sebelumnya">‹</button><b id="calendarMonth"></b><button type="button" onclick="changeCalendar(1)" aria-label="Bulan berikutnya">›</button></div></div><div class="calendar-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-legend"><span><i></i> Ada jadwal pemeliharaan</span><span class="selected-dot"><i></i> Tanggal dipilih</span></div><div class="calendar-events"><b id="calendarDayTitle">Jadwal hari ini</b><div id="calendarEvents" class="calendar-event-list"></div></div></div></section>
+
+<section id="aset" class="page"><div class="box"><h3>Data Aset per Bidang</h3><div class="toolbar"><input class="filter" id="search" oninput="render()" placeholder="🔎 Cari aset"><select class="filter" id="fbid" onchange="render()"><option value="">Semua Bidang</option><option>TATA USAHA</option><option>TIKKIM</option><option>INTELDAKIM</option><option>YANVERDOKJAL</option><option>INTALTUSKIM</option></select><button class="primary" onclick="openM('asetM')">＋ Tambah Aset</button></div><table><thead><tr><th>Kode</th><th>Nama</th><th>Bidang</th><th>Lokasi</th><th>Foto</th><th>Kondisi</th><th>Aksi</th></tr></thead><tbody id="asetT"></tbody></table></div></section>
+
+<section id="rawat" class="page"><div class="box"><h3>Pengecekan & Pemeliharaan</h3><div class="muted">Filter kegiatan mingguan, bulanan atau tahunan.</div><div class="toolbar"><div class="period"><button class="on" onclick="periodSet('mingguan',this)">Mingguan</button><button onclick="periodSet('bulanan',this)">Bulanan</button><button onclick="periodSet('tahunan',this)">Tahunan</button><button onclick="periodSet('semua',this)">Semua</button></div><select class="filter" id="frbid" onchange="render()"><option value="">Semua Bidang</option><option>TATA USAHA</option><option>TIKKIM</option><option>INTELDAKIM</option><option>YANVERDOKJAL</option><option>INTALTUSKIM</option></select><button class="primary" onclick="openM('rawatM')">＋ Input</button></div><table><thead><tr><th>Tanggal</th><th>Kode</th><th>Bidang</th><th>Kegiatan</th><th>Pelaksana</th><th>Status</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="rawatT"></tbody></table></div></section>
+
+<section id="rusak" class="page"><div class="box"><h3>Laporan Kerusakan</h3><div class="toolbar"><select class="filter" id="flbid" onchange="render()"><option value="">Semua Bidang</option><option>TATA USAHA</option><option>TIKKIM</option><option>INTELDAKIM</option><option>YANVERDOKJAL</option><option>INTALTUSKIM</option></select><button class="primary" onclick="openM('rusakM')">＋ Buat Laporan</button></div><table><thead><tr><th>Tanggal</th><th>Kode</th><th>Bidang</th><th>Kerusakan</th><th>Status</th><th>Tindak Lanjut</th><th>Aksi</th></tr></thead><tbody id="rusakT"></tbody></table></div></section>
+
+<section id="riwayat" class="page"><div class="box"><h3>Riwayat Aktivitas BMN</h3><div class="muted">Status dibuat jelas: Barang Selesai, Sudah Diperbaiki, Rusak, Dalam Pemeliharaan, atau Menunggu Perbaikan.</div><div class="toolbar"><select class="filter" id="fh" onchange="render()"><option value="">Semua Status</option><option>Barang Selesai</option><option>Sudah Diperbaiki</option><option>Rusak</option><option>Dalam Pemeliharaan</option><option>Menunggu Perbaikan</option></select></div><table><thead><tr><th>Waktu</th><th>Kode</th><th>Bidang</th><th>Aktivitas</th><th>Status Barang</th><th>Keterangan</th><th>Petugas</th><th>Aksi</th></tr></thead><tbody id="histT"></tbody></table></div></section>
+
+
+</main></div>
+
+<div class="modal" id="asetM"><div class="modalbox"><div class="head"><h3>Tambah Aset</h3><button class="close" onclick="closeM('asetM')">×</button></div><form class="form" onsubmit="addAsset(event)">
+<div><label>Kode Aset</label><input id="ak" required placeholder="AST-001"></div><div><label>Nama Barang</label><input id="an" required></div><div><label>Bidang</label><select id="ab" required><option>TATA USAHA</option><option>TIKKIM</option><option>INTELDAKIM</option><option>YANVERDOKJAL</option><option>INTALTUSKIM</option></select></div><div><label>Lokasi</label><input id="al" required></div><div><label>Foto Aset</label><div class="photo-upload"><input id="ap" type="file" accept="image/*" onchange="previewPhoto(event)"><img id="photoPreview" class="photo-preview"></div></div><div><label>Kondisi</label><select id="ac"><option>Baik</option><option>Perlu Pemeliharaan</option><option>Dalam Perbaikan</option><option>Rusak</option></select></div><div><label>Tahun Perolehan</label><input id="at" type="number"></div><div class="full"><label>Keterangan</label><input id="ae"></div><div class="full"><button class="primary">Simpan Aset</button></div></form></div></div>
+
+<div class="modal" id="rawatM"><div class="modalbox"><div class="head"><h3>Input Pemeliharaan</h3><button class="close" onclick="closeM('rawatM')">×</button></div><form class="form" onsubmit="addRawat(event)">
+<div><label>Kode Aset</label><input id="rk" required></div><div><label>Tanggal</label><input id="rt" type="date" required></div><div><label>Bidang</label><select id="rb"><option>TATA USAHA</option><option>TIKKIM</option><option>INTELDAKIM</option><option>YANVERDOKJAL</option><option>INTALTUSKIM</option></select></div><div><label>Kegiatan</label><input id="rg" required placeholder="Pengecekan/service"></div><div><label>Pelaksana</label><input id="rp" required></div><div><label>Status</label><select id="rs"><option>Dalam Pemeliharaan</option><option>Barang Selesai</option></select></div><div class="full"><label>Keterangan Detail</label><input id="re" required placeholder="Contoh: barang sudah diperbaiki dan normal kembali"></div><div class="full"><button class="primary">Simpan Pemeliharaan</button></div></form></div></div>
+
+<div class="modal" id="rusakM"><div class="modalbox"><div class="head"><h3>Laporan Kerusakan</h3><button class="close" onclick="closeM('rusakM')">×</button></div><form class="form" onsubmit="addDamage(event)">
+<div><label>Kode Aset</label><input id="lk" required></div><div><label>Tanggal</label><input id="lt" type="date" required></div><div><label>Bidang</label><select id="lb"><option>TATA USAHA</option><option>TIKKIM</option><option>INTELDAKIM</option><option>YANVERDOKJAL</option><option>INTALTUSKIM</option></select></div><div><label>Status</label><select id="ls"><option>Rusak</option><option>Menunggu Perbaikan</option><option>Dalam Pemeliharaan</option><option>Sudah Diperbaiki</option></select></div><div class="full"><label>Deskripsi Kerusakan</label><input id="le" required></div><div class="full"><label>Tindak Lanjut</label><input id="li" placeholder="Contoh: sudah diperbaiki teknisi"></div><div class="full"><button class="primary">Simpan Laporan</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script></body></html>
