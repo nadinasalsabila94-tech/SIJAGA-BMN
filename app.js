@@ -5,8 +5,22 @@ let R=SIJAGAData.read("sijaga_maintenance", []);
 let D=SIJAGAData.read("sijaga_damage", []);
 let H=SIJAGAData.read("sijaga_history", []);
 let P="mingguan";
-function saveData(){SIJAGAData.write("sijaga_assets",A);SIJAGAData.write("sijaga_maintenance",R);SIJAGAData.write("sijaga_damage",D);SIJAGAData.write("sijaga_history",H);}
-const badge=s=>`<span class="badge ${["Baik","Barang Selesai","Sudah Diperbaiki"].includes(s)?"good":["Rusak","Dalam Perbaikan"].includes(s)?"bad":"warn"}">${s}</span>`;
+
+function saveData() {
+  try {
+    SIJAGAData.write("sijaga_assets", A);
+    SIJAGAData.write("sijaga_maintenance", R);
+    SIJAGAData.write("sijaga_damage", D);
+    SIJAGAData.write("sijaga_history", H);
+
+    return true;
+  } catch (error) {
+    console.error("Gagal menyimpan data:", error);
+    alert("Data gagal disimpan. Periksa kapasitas penyimpanan browser.");
+    return false;
+  }
+}
+
 function loginApp(e){e.preventDefault();const accounts={
   admin:{pass:"sijaga123",name:"Admin",role:"Pengelola BMN"},
   petugas:{pass:"petugas123",name:"Petugas BMN",role:"Petugas Lapangan"}
