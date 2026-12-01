@@ -68,7 +68,56 @@ function clearPhoto(){
   }
   if(document.getElementById("ap")) ap.value="";
 }
-function addAsset(e){e.preventDefault();if(A.some(x=>x.k.trim().toLowerCase()===ak.value.trim().toLowerCase())){alert("Kode aset sudah digunakan.");return}const x={k:ak.value.trim(),n:an.value.trim(),b:ab.value,l:al.value.trim(),c:ac.value,t:at.value,e:ae.value.trim()};A.push(x);hist(x.k,x.b,"Penambahan aset",x.c,"Data aset baru berhasil dicatat.");saveData();closeM("asetM");e.target.reset();clearPhoto();render();msg("Aset berhasil ditambahkan")}
+
+function addAsset(e) {
+  e.preventDefault();
+
+  const form = e.currentTarget;
+
+  const kode = document.getElementById("ak").value.trim();
+  const nama = document.getElementById("an").value.trim();
+  const bidang = document.getElementById("ab").value;
+  const lokasi = document.getElementById("al").value.trim();
+
+  if (!kode || !nama || !bidang || !lokasi) {
+    alert("Mohon lengkapi data aset terlebih dahulu.");
+    return;
+  }
+
+  if (A.some(x => x.k.toLowerCase() === kode.toLowerCase())) {
+    alert("Kode aset sudah digunakan.");
+    return;
+  }
+
+  const asetBaru = {
+    k: kode,
+    n: nama,
+    b: bidang,
+    l: lokasi,
+    c: document.getElementById("ac").value,
+    t: document.getElementById("at").value,
+    e: document.getElementById("ae").value.trim(),
+    photo: pendingPhoto || ""
+  };
+
+  A.push(asetBaru);
+  hist(kode, bidang, "Penambahan aset", asetBaru.c,
+       "Data aset baru berhasil dicatat.");
+
+  if (!saveData()) {
+    A.pop();
+    H.pop();
+    return;
+  }
+
+  form.reset();
+  clearPhoto();
+  closeM("asetM");
+  render();
+
+  alert("Aset berhasil disimpan!");
+}
+
 function addRawat(e){e.preventDefault();const x={k:rk.value.trim(),t:rt.value,b:rb.value,g:rg.value.trim(),p:rp.value.trim(),s:rs.value,e:re.value.trim()};if(!A.some(a=>a.k===x.k)){alert("Kode aset tidak ditemukan. Masukkan kode aset yang sudah terdaftar.");return}R.push(x);hist(x.k,x.b,x.g,x.s,x.e);saveData();closeM("rawatM");e.target.reset();render();msg("Pemeliharaan berhasil disimpan dan tercatat")}
 function addDamage(e){e.preventDefault();const x={k:lk.value.trim(),t:lt.value,b:lb.value,s:ls.value,e:le.value.trim(),i:li.value.trim()};if(!A.some(a=>a.k===x.k)){alert("Kode aset tidak ditemukan. Masukkan kode aset yang sudah terdaftar.");return}D.push(x);hist(x.k,x.b,"Laporan kerusakan",x.s,`Kerusakan: ${x.e}. Tindak lanjut: ${x.i||"belum ada"}`);saveData();closeM("rusakM");e.target.reset();render();msg("Laporan kerusakan berhasil disimpan dan tercatat")}
 function hapusAsset(k){const x=A.find(a=>a.k===k);if(!x)return;if(!confirm(`Hapus aset ${x.k} - ${x.n}?\nData pemeliharaan, kerusakan, dan riwayat terkait juga akan dihapus.`))return;A=A.filter(a=>a.k!==k);R=R.filter(r=>r.k!==k);D=D.filter(d=>d.k!==k);H=H.filter(h=>h.k!==k);saveData();render();msg("Aset berhasil dihapus")}
