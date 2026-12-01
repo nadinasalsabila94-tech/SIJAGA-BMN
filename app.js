@@ -5,22 +5,13 @@ let R=SIJAGAData.read("sijaga_maintenance", []);
 let D=SIJAGAData.read("sijaga_damage", []);
 let H=SIJAGAData.read("sijaga_history", []);
 let P="mingguan";
-
 function saveData() {
-  try {
-    SIJAGAData.write("sijaga_assets", A);
-    SIJAGAData.write("sijaga_maintenance", R);
-    SIJAGAData.write("sijaga_damage", D);
-    SIJAGAData.write("sijaga_history", H);
-
-    return true;
-  } catch (error) {
-    console.error("Gagal menyimpan data:", error);
-    alert("Data gagal disimpan. Periksa kapasitas penyimpanan browser.");
-    return false;
-  }
+  const hasilA = SIJAGAData.write("sijaga_assets", A);
+  const hasilR = SIJAGAData.write("sijaga_maintenance", R);
+  const hasilD = SIJAGAData.write("sijaga_damage", D);
+  const hasilH = SIJAGAData.write("sijaga_history", H);
+  return hasilA && hasilR && hasilD && hasilH;
 }
-
 function loginApp(e){e.preventDefault();const accounts={
   admin:{pass:"sijaga123",name:"Admin",role:"Pengelola BMN"},
   petugas:{pass:"petugas123",name:"Petugas BMN",role:"Petugas Lapangan"}
@@ -85,9 +76,7 @@ function clearPhoto(){
 
 function addAsset(e) {
   e.preventDefault();
-
   const form = e.currentTarget;
-
   const kode = document.getElementById("ak").value.trim();
   const nama = document.getElementById("an").value.trim();
   const bidang = document.getElementById("ab").value;
@@ -102,7 +91,6 @@ function addAsset(e) {
     alert("Kode aset sudah digunakan.");
     return;
   }
-
   const asetBaru = {
     k: kode,
     n: nama,
@@ -132,16 +120,42 @@ function addAsset(e) {
   alert("Aset berhasil disimpan!");
 }
 
-function addRawat(e){e.preventDefault();const x={k:rk.value.trim(),t:rt.value,b:rb.value,g:rg.value.trim(),p:rp.value.trim(),s:rs.value,e:re.value.trim()};if(!A.some(a=>a.k===x.k)){alert("Kode aset tidak ditemukan. Masukkan kode aset yang sudah terdaftar.");return}R.push(x);hist(x.k,x.b,x.g,x.s,x.e);saveData();closeM("rawatM");e.target.reset();render();msg("Pemeliharaan berhasil disimpan dan tercatat")}
+function addRawat(e) {
+  e.preventDefault();
+  const x = {
+    k: rk.value.trim(),
+    t: rt.value,
+    b: rb.value,
+    g: rg.value.trim(),
+    p: rp.value.trim(),
+    s: rs.value,
+    e: re.value.trim()
+  };
+
+  if (!A.some(a => a.k === x.k)) {
+    alert("Kode aset tidak ditemukan.");
+    return;
+  }
+
+  R.push(x);
+  hist(x.k, x.b, x.g, x.s, x.e);
+
+  if (!saveData()) {
+    R.pop();
+    H.pop();
+    return;
+  }
+
+  closeM("rawatM");
+  e.target.reset();
+  render();
+  msg("Pemeliharaan berhasil disimpan dan tercatat");
+}
 function addDamage(e){e.preventDefault();const x={k:lk.value.trim(),t:lt.value,b:lb.value,s:ls.value,e:le.value.trim(),i:li.value.trim()};if(!A.some(a=>a.k===x.k)){alert("Kode aset tidak ditemukan. Masukkan kode aset yang sudah terdaftar.");return}D.push(x);hist(x.k,x.b,"Laporan kerusakan",x.s,`Kerusakan: ${x.e}. Tindak lanjut: ${x.i||"belum ada"}`);saveData();closeM("rusakM");e.target.reset();render();msg("Laporan kerusakan berhasil disimpan dan tercatat")}
 function hapusAsset(k){const x=A.find(a=>a.k===k);if(!x)return;if(!confirm(`Hapus aset ${x.k} - ${x.n}?\nData pemeliharaan, kerusakan, dan riwayat terkait juga akan dihapus.`))return;A=A.filter(a=>a.k!==k);R=R.filter(r=>r.k!==k);D=D.filter(d=>d.k!==k);H=H.filter(h=>h.k!==k);saveData();render();msg("Aset berhasil dihapus")}
 function hapusRawat(i){if(!R[i])return;if(!confirm(`Hapus data pemeliharaan ${R[i].k}?`))return;R.splice(i,1);saveData();render();msg("Data pemeliharaan dihapus")}
 function hapusDamage(i){if(!D[i])return;if(!confirm(`Hapus laporan kerusakan ${D[i].k}?`))return;D.splice(i,1);saveData();render();msg("Laporan kerusakan dihapus")}
 function hapusHistory(i){if(!H[i])return;if(!confirm(`Hapus riwayat ${H[i].k}?`))return;H.splice(i,1);saveData();render();msg("Riwayat dihapus")}
-
-
-
-
 let calendarCursor=new Date();calendarCursor.setDate(1);let selectedCalendarDate=new Date().toISOString().slice(0,10);
 function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
 function changeCalendar(step){calendarCursor.setMonth(calendarCursor.getMonth()+step);renderCalendar()}
@@ -158,5 +172,4 @@ function renderCalendar(){
  document.getElementById("calendarDayTitle").textContent="Jadwal · "+label;
  const events=R.filter(x=>x.t===selectedCalendarDate);document.getElementById("calendarEvents").innerHTML=events.length?events.map(x=>`<div class="calendar-event"><span class="event-dot"></span><div><b>${x.g}</b><small>${x.k} · ${x.b} · ${x.p}</small></div><em>${x.s}</em></div>`).join(""):'<p class="muted no-event">Belum ada jadwal pemeliharaan pada tanggal ini.</p>';
 }
-
 function msg(x){toast.textContent=x;toast.style.display="block";setTimeout(()=>toast.style.display="none",2000)}render();renderCalendar();
